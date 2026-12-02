@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self';
+                 connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://air-quality-api.open-meteo.com;
+                 style-src 'self' https://fonts.googleapis.com;
+                 font-src https://fonts.gstatic.com">
+  <title>Weather App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="visually-hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.5" fill="#F2B544"/>
+      <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+            stroke="#F2B544" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M20 14.5A8 8 0 1 1 9.5 4a7.5 7.5 0 0 0 10.5 10.5z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-cloud" viewBox="0 0 24 24">
+      <path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.6 9.5A4.25 4.25 0 0 0 7 18z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-partly-day" viewBox="0 0 24 24">
+      <circle cx="8.5" cy="8" r="4" fill="#F2B544"/>
+      <use href="#icon-cloud" x="2" y="3"/>
+    </symbol>
+
+    <symbol id="icon-partly-night" viewBox="0 0 24 24">
+      <use href="#icon-moon" x="-4" y="-4" width="20" height="20"/>
+      <use href="#icon-cloud" x="2" y="3"/>
+    </symbol>
+
+    <symbol id="icon-rain" viewBox="0 0 24 24">
+      <use href="#icon-cloud" y="-4"/>
+      <path d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"
+            stroke="#3F7CAC" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="icon-snow" viewBox="0 0 24 24">
+      <use href="#icon-cloud" y="-4"/>
+      <circle cx="8" cy="19" r="1.2" fill="currentColor"/>
+      <circle cx="12" cy="21" r="1.2" fill="currentColor"/>
+      <circle cx="16" cy="19" r="1.2" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-storm" viewBox="0 0 24 24">
+      <use href="#icon-cloud" y="-4"/>
+      <path d="M12.5 15l-2 3.5h3l-2 3.5"
+            stroke="#F2B544" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+
+    <symbol id="t-thermo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/>
+      <path d="M12 9v6"/>
+    </symbol>
+
+    <symbol id="t-feels" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="5.5" r="2.5"/>
+      <path d="M12 9v6.5M8 11.5h8M12 15.5l-3 5M12 15.5l3 5"/>
+    </symbol>
+
+    <symbol id="t-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 12h16a2.5 2.5 0 1 1-2.5 2.5M3 16h8"/>
+    </symbol>
+
+    <symbol id="t-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>
+    </symbol>
+
+    <symbol id="t-uv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>
+    </symbol>
+
+    <symbol id="t-air" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7" cy="8" r="1.5"/>
+      <circle cx="15" cy="6" r="1.5"/>
+      <circle cx="12" cy="13" r="1.5"/>
+      <circle cx="6" cy="17" r="1.5"/>
+      <circle cx="17" cy="16" r="1.5"/>
+    </symbol>
+
+    <symbol id="t-dew" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>
+      <path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>
+    </symbol>
+
+    <symbol id="t-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 16a8 8 0 1 1 16 0"/>
+      <path d="M12 16l4-5"/>
+    </symbol>
+
+    <symbol id="t-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+
+    <symbol id="t-phase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8"/>
+      <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="t-sunrise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5M9.5 6.5L12 4l2.5 2.5"/>
+    </symbol>
+
+    <symbol id="t-moonrise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 19h18"/>
+      <path d="M15.5 14.5a6 6 0 1 1-5.5-9 4.5 4.5 0 0 0 5.5 9z"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+
+    <header class="top-bar">
+      <form class="search" id="search-form" role="search">
+        <label for="city-input" class="visually-hidden" data-i18n="searchLabel">Search for a city</label>
+        <div class="search-field">
+          <input type="search" id="city-input" placeholder="Search for a city" data-i18n-placeholder="searchPlaceholder"
+                 autocomplete="off" maxlength="60" required
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+          <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+        </div>
+        <button type="submit" data-i18n="searchBtn">Search</button>
+      </form>
+
+      <button type="button" id="location-btn" data-i18n="myLocation">My location</button>
+      <div class="unit-toggle" role="group" aria-label="Temperature unit" data-i18n-label="unitGroup">
+        <button type="button" id="celsius-btn" aria-pressed="true">°C</button>
+        <button type="button" id="fahrenheit-btn" aria-pressed="false">°F</button>
+      </div>
+      <button type="button" id="lang-btn" lang="ar" aria-label="التبديل إلى العربية">ع</button>
+    </header>
+
+    <main>
+
+      <section class="hero">
+        <div class="scene" id="scene" aria-hidden="true"></div>
+
+        <h1 class="city" id="city-name">Jeddah</h1>
+        <p class="temp" id="temp">--°</p>
+        <p class="condition" id="condition" data-i18n="loading">Loading weather</p>
+        <p class="high-low">
+          <span><span data-i18n="high">H:</span> <span id="temp-high">--</span>°</span>
+          <span><span data-i18n="low">L:</span> <span id="temp-low">--</span>°</span>
+        </p>
+        <p class="updated"><span data-i18n="updated">Updated</span> <time id="updated-time">--:--</time></p>
+      </section>
+
+      <p class="status" id="status" role="status"></p>
+
+      <section class="alerts" id="alerts" aria-labelledby="alerts-title" hidden>
+        <h2 class="alerts-title" id="alerts-title" data-i18n="alertsTitle">Weather alerts</h2>
+        <ul class="alerts-list" id="alerts-list"></ul>
+        <p class="alerts-note">
+          <span data-i18n="alertsNote">Forecast alert, not an official warning. For official warnings, check</span>
+          <a id="alerts-source" href="https://severeweather.wmo.int" target="_blank" rel="noopener noreferrer">WMO Severe Weather Information Centre</a>
+        </p>
+      </section>
+
+      <section class="card hourly" aria-labelledby="hourly-title">
+        <h2 class="card-title" id="hourly-title" data-i18n="hourly">Hourly forecast</h2>
+
+        <ol class="hourly-list" id="hourly-list" tabindex="0">
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+        </ol>
+      </section>
+
+      <section class="card daily" aria-labelledby="daily-title">
+        <h2 class="card-title" id="daily-title" data-i18n="daily">7-day forecast</h2>
+
+        <ol class="daily-list" id="daily-list">
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+          <li class="skeleton"></li>
+        </ol>
+      </section>
+
+      <section class="tiles" aria-labelledby="details-title">
+        <h2 class="visually-hidden" id="details-title" data-i18n="details">Details</h2>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-thermo"/></svg><span data-i18n="tempTitle">Temperature</span></h3>
+          <div class="tile-body" id="temp-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-feels"/></svg><span data-i18n="feelsLike">Feels like</span></h3>
+          <div class="tile-body" id="feels-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-wind"/></svg><span data-i18n="wind">Wind</span></h3>
+          <div class="tile-body" id="wind-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-drop"/></svg><span data-i18n="humidity">Humidity</span></h3>
+          <div class="tile-body" id="humidity-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-uv"/></svg><span data-i18n="uv">UV index</span></h3>
+          <div class="tile-body" id="uv-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-air"/></svg><span data-i18n="airQuality">Air quality</span></h3>
+          <div class="tile-body" id="air-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-dew"/></svg><span data-i18n="dewPoint">Dew point</span></h3>
+          <div class="tile-body" id="dew-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-gauge"/></svg><span data-i18n="pressure">Pressure</span></h3>
+          <div class="tile-body" id="pressure-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-eye"/></svg><span data-i18n="visibility">Visibility</span></h3>
+          <div class="tile-body" id="visibility-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-phase"/></svg><span data-i18n="moonPhase">Moon phase</span></h3>
+          <div class="tile-body" id="phase-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile tile--wide">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-sunrise"/></svg><span data-i18n="sunTitle">Sunrise and sunset</span></h3>
+          <div class="tile-body" id="sun-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+
+        <article class="tile tile--wide">
+          <h3 class="tile-title"><svg class="tile-icon" aria-hidden="true"><use href="#t-moonrise"/></svg><span data-i18n="moonTitle">Moonrise and moonset</span></h3>
+          <div class="tile-body" id="moon-tile"><div class="skeleton tile-skeleton"></div></div>
+        </article>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <span data-i18n="dataBy">Weather data by</span>
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>
+        (CC BY 4.0)
+      </p>
+
+      <nav aria-label="Legal" data-i18n-label="legal">
+        <a href="privacy.html" data-i18n="privacy">Privacy</a>
+        <a href="terms.html" data-i18n="terms">Terms</a>
+      </nav>
+
+      <p>&copy; 2026 Omar Sharif</p>
+    </footer>
+
+  </div>
+  <script src="moon.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

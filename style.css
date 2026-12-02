@@ -1,0 +1,999 @@
+/* ===== Colors and settings ===== */
+:root {
+  --sky-top: #C9DCEB;
+  --sky-bottom: #E9E4D8;
+  --ink: #1E2A33;
+  --ink-soft: #4A5964;
+  --card-bg: rgba(255, 255, 255, 0.35);
+  --card-border: rgba(30, 42, 51, 0.12);
+  --accent: #C46A2B;
+  --radius: 6px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ===== Weather themes ===== */
+body.cloudy {
+  --sky-top: #C3C7CC;
+  --sky-bottom: #DADBD6;
+}
+
+body.rain {
+  --sky-top: #8E979F;
+  --sky-bottom: #B9BEC1;
+  --ink-soft: #2E3B45;
+}
+
+body.snow {
+  --sky-top: #DDE5EA;
+  --sky-bottom: #F3F2EE;
+}
+
+body.storm {
+  --sky-top: #4E5862;
+  --sky-bottom: #7C858C;
+  --ink: #F3F2EE;
+  --ink-soft: #D3D6D8;
+  --card-bg: rgba(255, 255, 255, 0.10);
+  --card-border: rgba(255, 255, 255, 0.18);
+}
+
+body.night {
+  --sky-top: #14213A;
+  --sky-bottom: #2C3A55;
+  --ink: #F3F2EE;
+  --ink-soft: #B8C0CC;
+  --card-bg: rgba(255, 255, 255, 0.08);
+  --card-border: rgba(255, 255, 255, 0.14);
+  --accent: #E0915A;
+}
+
+/* ===== Reset ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== Page ===== */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font);
+  line-height: 1.5;
+  color: var(--ink);
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+  background-attachment: fixed;
+}
+
+.app {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* ===== Helpers ===== */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ===== Top bar ===== */
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.search {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-field input {
+  width: 100%;
+}
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline: 0;
+  z-index: 10;
+  list-style: none;
+  background: var(--sky-bottom);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.suggestion {
+  padding: 8px 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.suggestion:hover,
+.suggestion[aria-selected="true"] {
+  background: var(--card-border);
+}
+
+#location-btn {
+  margin-inline-end: auto;
+}
+
+.unit-toggle {
+  display: flex;
+}
+
+.unit-toggle button + button {
+  margin-inline-start: -1px;
+}
+
+.unit-toggle button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.unit-toggle button:last-child {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.unit-toggle button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--sky-top);
+}
+
+/* ===== Inputs and buttons ===== */
+input,
+button {
+  appearance: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  min-height: 40px;
+}
+
+input {
+  font-size: 16px;
+}
+
+input::placeholder {
+  color: var(--ink-soft);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--ink-soft);
+}
+
+input:focus-visible,
+button:focus-visible,
+.hourly-list:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ===== Hero ===== */
+.hero {
+  text-align: center;
+  padding: 16px 0 20px;
+}
+
+.scene {
+  position: relative;
+  height: 140px;
+  overflow: hidden;
+}
+
+.city {
+  font-size: 30px;
+  font-weight: 400;
+  margin-top: 8px;
+}
+
+.temp {
+  font-size: 88px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -2px;
+  padding-left: 0.25em;
+}
+
+.condition {
+  font-size: 18px;
+}
+
+.high-low {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 18px;
+}
+
+.updated {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* ===== Status message ===== */
+.status {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.status:empty {
+  margin: 0;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ink-soft);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+/* ===== Lists ===== */
+.hourly-list,
+.daily-list {
+  list-style: none;
+}
+
+.hourly-list {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
+}
+
+/* ===== Skeleton loaders ===== */
+.skeleton {
+  background: var(--card-border);
+  border-radius: var(--radius);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.hourly-list .skeleton {
+  flex-shrink: 0;
+  width: 44px;
+  height: 72px;
+}
+
+.daily-list .skeleton {
+  height: 22px;
+  margin: 8px 0;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ===== Detail tiles ===== */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 170px;
+  padding: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+}
+
+.tile--wide {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.tile-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ink-soft);
+}
+
+.tile-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.tile-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+
+.tile--wide .tile-body {
+  align-items: stretch;
+}
+
+.tile-skeleton {
+  width: 70%;
+  height: 64px;
+}
+
+.tile-value {
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.tile-sub {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.tile-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.tile-low {
+  color: var(--ink-soft);
+}
+
+.tile-row-center {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ===== Tile: temperature bars ===== */
+.temp-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  width: 100%;
+  height: 64px;
+}
+
+.temp-bar {
+  flex: 1;
+  min-height: 6px;
+  background: var(--accent);
+  border-radius: 3px 3px 0 0;
+}
+
+/* ===== Tile: feels like ===== */
+.feels-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  font-size: 26px;
+  background: var(--card-border);
+}
+
+.feels-circle--warm {
+  background: rgba(196, 106, 43, 0.28);
+}
+
+.feels-circle--cool {
+  background: rgba(63, 124, 172, 0.28);
+}
+
+/* ===== Tile: wind compass ===== */
+.compass {
+  width: 92px;
+  height: 92px;
+}
+
+.compass-ring {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.compass-n {
+  fill: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.compass-arrow {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.compass-head {
+  fill: var(--ink);
+}
+
+/* ===== Tile: gauges ===== */
+.gauge {
+  position: relative;
+  width: 100%;
+  max-width: 150px;
+}
+
+.gauge-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gauge-track,
+.gauge-value {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.gauge-track {
+  stroke: var(--card-border);
+}
+
+.uv-seg {
+  stroke: var(--card-border);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.gauge-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 12px 0;
+}
+
+.gauge-main {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.gauge-sub {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+/* ===== Tile: dew point meter ===== */
+.meter {
+  width: 100%;
+  height: 14px;
+  overflow: hidden;
+  background: var(--card-border);
+  border-radius: 7px;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 7px;
+}
+
+.meter-scale {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* ===== Tile: visibility bars ===== */
+.vis-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  width: 100%;
+  height: 44px;
+}
+
+.vis-bar {
+  flex: 1;
+  background: var(--card-border);
+  border-radius: 3px 3px 0 0;
+}
+
+.vis-bar--on {
+  background: #3F7CAC;
+}
+
+/* ===== Tile: moon phase ===== */
+.phase-svg {
+  width: 64px;
+  height: 64px;
+}
+
+.phase-dark {
+  fill: #2C3A55;
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+}
+
+.phase-lit {
+  fill: #F3F2EE;
+}
+
+/* ===== Tiles: sun and moon arcs ===== */
+.arc-labels {
+  display: flex;
+  justify-content: space-between;
+  text-align: start;
+}
+
+.arc-labels > div:last-child {
+  text-align: end;
+}
+
+.arc-label {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.arc-time {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.arc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.arc-horizon {
+  stroke: var(--card-border);
+  stroke-width: 1.5;
+}
+
+.arc-path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.arc-path--dashed {
+  stroke-dasharray: 4 4;
+}
+
+.arc-end {
+  fill: var(--ink);
+}
+
+.arc-sun {
+  fill: #F2B544;
+}
+
+.arc-moon {
+  fill: #DAD6C8;
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+}
+
+html[dir="rtl"] .gauge-svg,
+html[dir="rtl"] .arc-svg {
+  transform: scaleX(-1);
+}
+
+/* ===== Hourly items (created by JS) ===== */
+.hour {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  font-size: 14px;
+}
+
+.hour-temp {
+  font-size: 16px;
+}
+
+/* ===== Daily rows (created by JS) ===== */
+.day {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 24px 36px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.day:last-child {
+  border-bottom: none;
+}
+
+.day-low {
+  color: var(--ink-soft);
+  text-align: end;
+}
+
+.day-high {
+  text-align: end;
+}
+
+.range {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--card-border);
+}
+
+.range-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ===== Icons ===== */
+.icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* ===== Footer ===== */
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 0 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.site-footer nav {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.site-footer a {
+  color: var(--ink);
+}
+
+/* ===== Scene: sun ===== */
+.sun {
+  position: absolute;
+  top: 38px;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  border-radius: 50%;
+  background: #F2B544;
+  animation: glow 3s ease-in-out infinite;
+}
+
+/* ===== Scene: moon and stars ===== */
+.moon {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  width: 58px;
+  height: 58px;
+  margin-left: -36px;
+  border-radius: 50%;
+  box-shadow: 14px -6px 0 0 #EDE8D8;
+  animation: bob 4s ease-in-out infinite;
+}
+
+.star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #F3F2EE;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.star:nth-of-type(1) { top: 22px;  left: 18%; }
+.star:nth-of-type(2) { top: 48px;  left: 82%; animation-delay: 0.6s; }
+.star:nth-of-type(3) { top: 104px; left: 28%; animation-delay: 1.2s; }
+.star:nth-of-type(4) { top: 26px;  left: 70%; animation-delay: 1.8s; }
+
+/* ===== Scene: clouds ===== */
+.cloud {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  width: 96px;
+  height: 30px;
+  margin-left: -48px;
+  border-radius: 30px;
+  background: #F7F6F2;
+  animation: drift 7s ease-in-out infinite;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.cloud::before {
+  width: 40px;
+  height: 40px;
+  top: -20px;
+  left: 14px;
+}
+
+.cloud::after {
+  width: 30px;
+  height: 30px;
+  top: -14px;
+  right: 14px;
+}
+
+.cloud--back {
+  top: 40px;
+  width: 72px;
+  margin-left: -4px;
+  opacity: 0.75;
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+.cloud--rain  { background: #C9CDD0; }
+.cloud--storm { background: #8A939A; animation: drift 7s ease-in-out infinite, flash 6s linear infinite; }
+
+/* ===== Scene: rain and snow ===== */
+.drop,
+.flake {
+  position: absolute;
+  top: 84px;
+}
+
+.drop {
+  width: 2px;
+  height: 12px;
+  border-radius: 2px;
+  background: #2F4A60;
+  animation: fall 0.9s linear infinite;
+}
+
+.flake {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  animation: snowfall 3s linear infinite;
+}
+
+.drop:nth-of-type(1), .flake:nth-of-type(1) { left: 42%; }
+.drop:nth-of-type(2), .flake:nth-of-type(2) { left: 50%; animation-delay: 0.3s; }
+.drop:nth-of-type(3), .flake:nth-of-type(3) { left: 58%; animation-delay: 0.6s; }
+.drop:nth-of-type(4), .flake:nth-of-type(4) { left: 46%; animation-delay: 0.45s; }
+.drop:nth-of-type(5), .flake:nth-of-type(5) { left: 54%; animation-delay: 0.15s; }
+
+/* ===== Scene animations ===== */
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 10px rgba(242, 181, 68, 0.30); }
+  50%      { box-shadow: 0 0 0 22px rgba(242, 181, 68, 0.12); }
+}
+
+@keyframes bob {
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes twinkle {
+  50% { opacity: 0.2; }
+}
+
+@keyframes drift {
+  50% { transform: translateX(18px); }
+}
+
+@keyframes fall {
+  from { transform: translateY(0);    opacity: 1; }
+  to   { transform: translateY(50px); opacity: 0; }
+}
+
+@keyframes snowfall {
+  from { transform: translate(0, 0);     opacity: 1; }
+  to   { transform: translate(8px, 50px); opacity: 0; }
+}
+
+@keyframes flash {
+  0%, 90%, 94%, 100% { filter: brightness(1); }
+  91%, 95%           { filter: brightness(1.9); }
+}
+
+/* ===== Legal pages ===== */
+.legal h1 {
+  font-size: 30px;
+  font-weight: 400;
+  margin-top: 16px;
+}
+
+.legal h2 {
+  font-size: 17px;
+  font-weight: 500;
+  margin-top: 24px;
+}
+
+.legal p {
+  margin-top: 8px;
+}
+
+.legal a {
+  color: var(--ink);
+}
+
+.back-link {
+  display: inline-block;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* ===== Alerts ===== */
+.alerts {
+  background: #9F2A20;
+  color: #FFF5F3;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.alerts-title {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 245, 243, 0.25);
+}
+
+.alerts-list {
+  list-style: none;
+}
+
+.alert {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 245, 243, 0.25);
+}
+
+.alert:last-child {
+  border-bottom: none;
+}
+
+.alert-title {
+  font-weight: 500;
+}
+
+.alert-time {
+  font-size: 13px;
+}
+
+.alerts-note {
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.alerts-note a {
+  color: inherit;
+}
+
+/* ===== Small phones ===== */
+@media (max-width: 380px) {
+  .app {
+    padding: 12px;
+  }
+
+  .city {
+    font-size: 26px;
+  }
+
+  .temp {
+    font-size: 72px;
+  }
+
+  input,
+  button {
+    padding: 8px 10px;
+  }
+
+  .tiles {
+    gap: 8px;
+  }
+
+  .tile {
+    min-height: 160px;
+    padding: 10px;
+  }
+
+  .gauge-main {
+    font-size: 18px;
+  }
+
+  .day {
+    grid-template-columns: 44px 22px 32px 1fr 32px;
+    gap: 6px;
+  }
+}
+
+/* ===== Tablets and desktops ===== */
+@media (min-width: 640px) {
+  .app {
+    max-width: 520px;
+    padding: 24px;
+  }
+}
+
+/* ===== Arabic ===== */
+html[lang="ar"] body {
+  font-family: "Tajawal", var(--font);
+}
+
+/* ===== Reduced motion (keep this at the very bottom) ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
