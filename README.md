@@ -2,7 +2,6 @@
 
 A live weather website in English and Arabic, built with plain HTML, CSS and JavaScript.
 
-**Live site:** https://sharifomar-404.github.io/Weather-App/
 
 ## Features
 
